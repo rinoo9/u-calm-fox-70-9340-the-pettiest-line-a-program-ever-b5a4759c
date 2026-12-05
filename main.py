@@ -25,6 +25,10 @@ def main() -> None:
         )
     if not ENTRY.strip():
         raise SystemExit("entry is empty or only whitespace")
+    # The bounty asks for exactly one line: a stray newline would split
+    # the entry across lines and break the rule, so refuse it outright.
+    if "\n" in ENTRY or "\r" in ENTRY:
+        raise SystemExit("entry must be a single line, no line breaks")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
