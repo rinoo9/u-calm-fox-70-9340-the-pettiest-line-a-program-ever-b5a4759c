@@ -1,37 +1,42 @@
-"""make.fun entry: The Pettiest Line a Program Ever Delivered.
-
-One line, at most 140 characters, about the pettiest thing a piece of
-software has ever done to a person. Writes it to /output/entry.txt.
+"""Petty line entry for the make.fun bounty "The Pettiest Line a Program
+Ever Said": one single line, 140 characters at most, about the pettiest
+thing a program has ever done to its user. The program writes the line
+to /output/entry.txt and nothing else.
 """
 
 import os
 
-ENTRY = (
-    "The update that was 'required to continue' restarted my laptop "
-    "mid-sentence, then reopened the 47 tabs I'd closed to make room "
-    "for it."
+LINE = (
+    "The app demanded a five-star rating before it would let me report "
+    "the crash that deleted my work."
 )
 
-# The bounty caps the line at 140 characters: refuse to write an entry
-# that breaks the rule instead of submitting it and hoping.
-MAX_CHARS = 140
+# The bounty allows at most 140 characters per line. Enforce it here so
+# a too-long line fails loudly instead of reaching the judge.
+LIMIT = 140
+
+
+def fail(message: str) -> None:
+    raise SystemExit(message)
 
 
 def main() -> None:
-    if len(ENTRY) > MAX_CHARS:
-        raise SystemExit(
-            f"entry has {len(ENTRY)} characters, over the "
-            f"{MAX_CHARS}-character limit"
-        )
-    if not ENTRY.strip():
-        raise SystemExit("entry is empty or only whitespace")
-    # The bounty asks for exactly one line: a stray newline would split
-    # the entry across lines and break the rule, so refuse it outright.
-    if "\n" in ENTRY or "\r" in ENTRY:
-        raise SystemExit("entry must be a single line, no line breaks")
+    if len(LINE) > LIMIT:
+        fail(f"line is {len(LINE)} characters, over the {LIMIT} limit")
+    if not LINE.strip():
+        fail("line is empty")
+    # Exactly one line: any newline would split the entry and break the
+    # bounty rule, so treat it as a hard error.
+    if "\n" in LINE or "\r" in LINE:
+        fail("line must not contain a line break")
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(LINE)
+    # Read it back: a partial write would hand the judge a broken entry.
+    with open("/output/entry.txt", "r", encoding="utf-8") as handle:
+        if handle.read() != LINE:
+            fail("written entry does not match the line")
+    print(f"wrote {len(LINE)}-character entry")
 
 
 if __name__ == "__main__":
